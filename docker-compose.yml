@@ -1,0 +1,10 @@
+# Self-contained with the SimBackend. To sit in front of any two REAL HTTP endpoints
+# (control vs treatment), set TARGET_CONTROL_URL and TARGET_TREATMENT_URL.
+services:
+  feature-flags:
+    build: .
+    ports: ["8000:8000"]
+    environment:
+      TARGET_CONTROL_URL: ${TARGET_CONTROL_URL:-}
+      TARGET_TREATMENT_URL: ${TARGET_TREATMENT_URL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
