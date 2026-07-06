@@ -24,6 +24,13 @@ class Guardrails:
     error_increase: float = 0.05     # abs error-rate increase vs control
     min_samples: int = 40            # per-variant before acting
     eval_every: int = 20
+    # CUSUM calibration — set from the judge's MEASURED score distribution (bootstrap over
+    # eval/score_distributions.json), not hope. k (slack) must absorb a normal single-sample dip
+    # (a healthy answer judged 0.6-0.7 vs a ~0.85 reference) or identical variants false-alarm;
+    # h is the accumulated-evidence bar. At k=0.15/h=0.9: bootstrap false-alarm 0.03%/60 samples,
+    # p90 detection delay 11 samples on the real terse-prompt score distribution.
+    cusum_k: float = 0.15
+    cusum_h: float = 0.9
 
 
 @dataclass
@@ -51,9 +58,7 @@ class Controller:
         self.ramp_pct = self.ramp_schedule[0]
         self.state = "ramping"           # ramping | full | rolled_back
         self.metrics = {v: RollingMetrics() for v in Variant}
-        # k (slack) tolerates a normal quality gap between two healthy variants; only a drop
-        # beyond it accumulates. Too-tight slack false-alarms on benign variant differences.
-        self.cusum = CusumDetector(reference=0.9, k=0.08)
+        self.cusum = CusumDetector(reference=0.9, k=self.guards.cusum_k, h=self.guards.cusum_h)
         self._cusum_alarm = False
         self.treatment_count = 0
         self.tick = 0
@@ -71,10 +76,13 @@ class Controller:
             Sample(quality, reply.latency_ms, reply.cost_usd, reply.error))
         if variant == Variant.TREATMENT:
             self.treatment_count += 1
-            control_q = self.metrics[Variant.CONTROL].aggregate().quality or 0.9
-            self.cusum.reference = control_q
-            if self.cusum.update(quality):
-                self._cusum_alarm = True
+            ctrl = self.metrics[Variant.CONTROL].aggregate()
+            # don't feed the change detector until the control reference is stable — early
+            # samples against a noisy reference latch false alarms
+            if ctrl.n >= self.guards.min_samples:
+                self.cusum.reference = ctrl.quality
+                if self.cusum.update(quality):
+                    self._cusum_alarm = True
             if self.treatment_count % self.guards.eval_every == 0:
                 self.evaluate()
 

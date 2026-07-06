@@ -1,0 +1,256 @@
+{
+ "summary": {
+  "regression_runs": 5,
+  "regressions_detected": 5,
+  "detection_latency_treatment_requests": [
+   12,
+   12,
+   12,
+   12,
+   12
+  ],
+  "aa_runs": 3,
+  "aa_false_alarms": 2,
+  "aa_reached_full": 1,
+  "total_cost_usd": null
+ },
+ "runs": [
+  {
+   "state": "rolled_back",
+   "ramp_pct": 0.0,
+   "requests_served": 138,
+   "treatment_requests": 12,
+   "treatment_quality": 0.55,
+   "control_quality": 0.84,
+   "treatment_cost_usd": 0.00021,
+   "control_cost_usd": 0.00116,
+   "decisions": [
+    {
+     "tick": 2,
+     "action": "rollback",
+     "from_ramp": 10.0,
+     "to_ramp": 0.0,
+     "reason": "quality regression (treatment 0.55 vs control 0.84, CUSUM alarm=True)",
+     "treatment_quality": 0.5499999999999999,
+     "control_quality": 0.8399186991869919
+    }
+   ],
+   "kind": "regression",
+   "detected": true,
+   "detection_latency": 12
+  },
+  {
+   "state": "rolled_back",
+   "ramp_pct": 0.0,
+   "requests_served": 102,
+   "treatment_requests": 12,
+   "treatment_quality": 0.625,
+   "control_quality": 0.846,
+   "treatment_cost_usd": 0.00021,
+   "control_cost_usd": 0.00117,
+   "decisions": [
+    {
+     "tick": 2,
+     "action": "rollback",
+     "from_ramp": 10.0,
+     "to_ramp": 0.0,
+     "reason": "quality regression (treatment 0.62 vs control 0.85, CUSUM alarm=True)",
+     "treatment_quality": 0.625,
+     "control_quality": 0.8467816091954024
+    }
+   ],
+   "kind": "regression",
+   "detected": true,
+   "detection_latency": 12
+  },
+  {
+   "state": "rolled_back",
+   "ramp_pct": 0.0,
+   "requests_served": 48,
+   "treatment_requests": 12,
+   "treatment_quality": 0.625,
+   "control_quality": 0.862,
+   "treatment_cost_usd": 0.00019,
+   "control_cost_usd": 0.00116,
+   "decisions": [
+    {
+     "tick": 2,
+     "action": "rollback",
+     "from_ramp": 10.0,
+     "to_ramp": 0.0,
+     "reason": "quality regression (treatment 0.62 vs control 0.86, CUSUM alarm=True)",
+     "treatment_quality": 0.625,
+     "control_quality": 0.8587096774193549
+    }
+   ],
+   "kind": "regression",
+   "detected": true,
+   "detection_latency": 12
+  },
+  {
+   "state": "rolled_back",
+   "ramp_pct": 0.0,
+   "requests_served": 84,
+   "treatment_requests": 12,
+   "treatment_quality": 0.679,
+   "control_quality": 0.847,
+   "treatment_cost_usd": 0.00022,
+   "control_cost_usd": 0.00117,
+   "decisions": [
+    {
+     "tick": 2,
+     "action": "rollback",
+     "from_ramp": 10.0,
+     "to_ramp": 0.0,
+     "reason": "quality regression (treatment 0.68 vs control 0.84, CUSUM alarm=True)",
+     "treatment_quality": 0.6791666666666667,
+     "control_quality": 0.8448484848484848
+    }
+   ],
+   "kind": "regression",
+   "detected": true,
+   "detection_latency": 12
+  },
+  {
+   "state": "rolled_back",
+   "ramp_pct": 0.0,
+   "requests_served": 120,
+   "treatment_requests": 12,
+   "treatment_quality": 0.55,
+   "control_quality": 0.845,
+   "treatment_cost_usd": 0.0002,
+   "control_cost_usd": 0.00116,
+   "decisions": [
+    {
+     "tick": 2,
+     "action": "rollback",
+     "from_ramp": 10.0,
+     "to_ramp": 0.0,
+     "reason": "quality regression (treatment 0.55 vs control 0.85, CUSUM alarm=True)",
+     "treatment_quality": 0.5499999999999999,
+     "control_quality": 0.8451960784313725
+    }
+   ],
+   "kind": "regression",
+   "detected": true,
+   "detection_latency": 12
+  },
+  {
+   "state": "rolled_back",
+   "ramp_pct": 0.0,
+   "requests_served": 222,
+   "treatment_requests": 86,
+   "treatment_quality": 0.842,
+   "control_quality": 0.855,
+   "treatment_cost_usd": 0.00115,
+   "control_cost_usd": 0.00117,
+   "decisions": [
+    {
+     "tick": 2,
+     "action": "ramp",
+     "from_ramp": 10.0,
+     "to_ramp": 50.0,
+     "reason": "healthy \u2014 advancing",
+     "treatment_quality": 0.8041666666666667,
+     "control_quality": 0.8536585365853658
+    },
+    {
+     "tick": 3,
+     "action": "full",
+     "from_ramp": 50.0,
+     "to_ramp": 100.0,
+     "reason": "healthy \u2014 advancing",
+     "treatment_quality": 0.8205555555555555,
+     "control_quality": 0.8544776119402985
+    },
+    {
+     "tick": 14,
+     "action": "rollback",
+     "from_ramp": 100.0,
+     "to_ramp": 0.0,
+     "reason": "quality regression (treatment 0.84 vs control 0.85, CUSUM alarm=True)",
+     "treatment_quality": 0.8405952380952381,
+     "control_quality": 0.8547794117647058
+    }
+   ],
+   "kind": "aa",
+   "detected": true,
+   "detection_latency": 86
+  },
+  {
+   "state": "rolled_back",
+   "ramp_pct": 0.0,
+   "requests_served": 222,
+   "treatment_requests": 88,
+   "treatment_quality": 0.836,
+   "control_quality": 0.853,
+   "treatment_cost_usd": 0.00116,
+   "control_cost_usd": 0.00116,
+   "decisions": [
+    {
+     "tick": 2,
+     "action": "ramp",
+     "from_ramp": 10.0,
+     "to_ramp": 50.0,
+     "reason": "healthy \u2014 advancing",
+     "treatment_quality": 0.7875,
+     "control_quality": 0.8546774193548388
+    },
+    {
+     "tick": 3,
+     "action": "full",
+     "from_ramp": 50.0,
+     "to_ramp": 100.0,
+     "reason": "healthy \u2014 advancing",
+     "treatment_quality": 0.815,
+     "control_quality": 0.8532330827067669
+    },
+    {
+     "tick": 14,
+     "action": "rollback",
+     "from_ramp": 100.0,
+     "to_ramp": 0.0,
+     "reason": "quality regression (treatment 0.83 vs control 0.85, CUSUM alarm=True)",
+     "treatment_quality": 0.8325000000000001,
+     "control_quality": 0.8532089552238806
+    }
+   ],
+   "kind": "aa",
+   "detected": true,
+   "detection_latency": 88
+  },
+  {
+   "state": "full",
+   "ramp_pct": 100.0,
+   "requests_served": 264,
+   "treatment_requests": 91,
+   "treatment_quality": 0.851,
+   "control_quality": 0.848,
+   "treatment_cost_usd": 0.00117,
+   "control_cost_usd": 0.00117,
+   "decisions": [
+    {
+     "tick": 2,
+     "action": "ramp",
+     "from_ramp": 10.0,
+     "to_ramp": 50.0,
+     "reason": "healthy \u2014 advancing",
+     "treatment_quality": 0.8850000000000001,
+     "control_quality": 0.8465838509316771
+    },
+    {
+     "tick": 3,
+     "action": "full",
+     "from_ramp": 50.0,
+     "to_ramp": 100.0,
+     "reason": "healthy \u2014 advancing",
+     "treatment_quality": 0.8566666666666667,
+     "control_quality": 0.847514450867052
+    }
+   ],
+   "kind": "aa",
+   "detected": false,
+   "detection_latency": null
+  }
+ ]
+}

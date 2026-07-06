@@ -46,17 +46,26 @@ def load_questions() -> list[str]:
 def _drive(ctrl: Controller, questions: list[str], max_requests: int, seed: str,
            workers: int = 12) -> dict:
     """Stream requests through the controller in waves until rollback, or budget exhausted."""
+    import random
+
     judge = ctrl.judge
     backend = ctrl.backend
     wave = ctrl.guards.eval_every
     served = 0
+    # reshuffle the pool each cycle — otherwise sticky users re-ask the exact same questions
+    # every cycle and a question the judge happens to score low becomes a repeating fixed
+    # effect on one arm (a load-generator artifact real traffic doesn't have)
+    rng = random.Random(seed)
+    order = list(range(len(questions)))
     with ThreadPoolExecutor(max_workers=workers) as pool:
         while served < max_requests and ctrl.state != "rolled_back":
             batch = []
             for i in range(wave):
                 n = served + i
+                if n % len(questions) == 0:
+                    rng.shuffle(order)
                 user = f"{seed}-user-{n % 97}"          # 97 recurring users → sticky buckets
-                batch.append((user, questions[n % len(questions)], ctrl.route(user)))
+                batch.append((user, questions[order[n % len(questions)]], ctrl.route(user)))
 
             def call(item):
                 _, query, variant = item
