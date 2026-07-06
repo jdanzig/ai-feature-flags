@@ -7,7 +7,7 @@ from app.backend import SimBackend
 from app.bucketing import Variant, assign, bucket_of
 from app.controller import Controller, Guardrails
 from app.cusum import CusumDetector
-from app.judge import judge_quality
+from app.judge import LLMJudge, sim_judge
 
 
 # --- bucketing ---
@@ -65,7 +65,7 @@ def _drive(ctl, n, start=0):
 
 
 def test_healthy_treatment_ramps_to_full():
-    ctl = Controller("f", SimBackend(), judge_quality,
+    ctl = Controller("f", SimBackend(), sim_judge,
                      guards=Guardrails(min_samples=30, eval_every=15))
     _drive(ctl, 3000)
     assert ctl.state == "full"
@@ -74,7 +74,7 @@ def test_healthy_treatment_ramps_to_full():
 
 def test_regression_triggers_rollback():
     backend = SimBackend()
-    ctl = Controller("f", backend, judge_quality,
+    ctl = Controller("f", backend, sim_judge,
                      guards=Guardrails(min_samples=30, eval_every=15))
     _drive(ctl, 2500)                  # ramp up healthy
     assert ctl.state in ("full", "ramping")
@@ -87,7 +87,7 @@ def test_regression_triggers_rollback():
 
 def test_rolled_back_routes_no_treatment():
     backend = SimBackend()
-    ctl = Controller("f", backend, judge_quality,
+    ctl = Controller("f", backend, sim_judge,
                      guards=Guardrails(min_samples=30, eval_every=15))
     _drive(ctl, 2000)
     backend.regress_treatment(True)
@@ -95,3 +95,25 @@ def test_rolled_back_routes_no_treatment():
     # after rollback, no user is routed to treatment
     routed = {ctl.handle(f"late-{i}", "q")["variant"] for i in range(200)}
     assert "treatment" not in routed
+
+
+# --- judge (offline: parsing + failure behavior, no API calls) ---
+
+def test_judge_error_reply_scores_zero():
+    from app.backend import Reply
+    j = LLMJudge()
+    assert j(Reply("", 0, 0, 0, error=True), "q") == 0.0
+
+
+def test_route_record_split_matches_handle():
+    # the wave driver's route()+record() path must behave like handle()
+    backend = SimBackend()
+    ctl = Controller("f", backend, sim_judge,
+                     guards=Guardrails(min_samples=30, eval_every=15))
+    for i in range(600):
+        user = f"user-{i}"
+        v = ctl.route(user)
+        reply = backend.infer(v, _QUERIES[i % len(_QUERIES)])
+        ctl.record(v, reply, sim_judge(reply, ""))
+    assert ctl.treatment_count > 0
+    assert ctl.state in ("ramping", "full")

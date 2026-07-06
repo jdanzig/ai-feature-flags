@@ -1,19 +1,21 @@
-"""Load simulator: drive traffic through the controller, flip the treatment into a regression
-partway, and watch the guardrails auto-roll-back. Run: python -m app.sim
+"""Offline load simulator (no key): drive scripted traffic through the controller, flip the
+treatment into a regression partway, and watch the guardrails auto-roll-back. This demos the
+control loop's mechanics only — the measured, real-model experiments live in app/experiment.py.
+Run: python -m app.sim
 """
 from __future__ import annotations
 
 from .backend import SimBackend
 from .controller import Controller, Guardrails
-from .judge import judge_quality
+from .judge import sim_judge
 
-QUERIES = ["what is bm25", "how does vacuum work", "explain attention",
-           "circuit breaker states", "what is rag", "how to rerank"]
+QUERIES = ["what is a good activation rate", "how do i compute ltv", "explain srm",
+           "churn vs dormancy", "when to use a holdout", "how long to run an a/b test"]
 
 
 def main() -> int:
     backend = SimBackend()
-    ctl = Controller("new-model-rollout", backend, judge_quality,
+    ctl = Controller("new-model-rollout", backend, sim_judge,
                      guards=Guardrails(min_samples=40, eval_every=20))
 
     print(f"start: ramp={ctl.ramp_pct}% state={ctl.state}\n")
