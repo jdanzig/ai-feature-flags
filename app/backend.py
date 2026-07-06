@@ -1,8 +1,9 @@
 """Variant backends the flag system sits in front of.
 
-SimBackend is the offline default: a control variant with stable quality, and a treatment
-variant that can be flipped into a regression to demonstrate auto-rollback. HttpBackend points
-at any two external HTTP endpoints (control vs treatment) via URLs.
+LLMBackend is the real one: control and treatment are two live (model, system-prompt) configs of
+a growth-analytics assistant — real answers, measured latency, token-priced cost. SimBackend is
+the no-key fallback (a scripted regression for demoing the control loop). HttpBackend points at
+any two external HTTP endpoints.
 """
 from __future__ import annotations
 
@@ -46,6 +47,23 @@ class SimBackend:
                      latency_ms=_jitter(seed, 150, 320),
                      cost_usd=_jitter(seed, 0.001, 0.003),
                      error=_jitter(seed + "e", 0, 1) < 0.01)
+
+
+class LLMBackend:
+    """Two live LLM configs. quality is left 0.0 — the online judge fills it in."""
+
+    def __init__(self, control: tuple[str, str], treatment: tuple[str, str]):
+        # each config is (model, system_prompt)
+        self.configs = {Variant.CONTROL: control, Variant.HOLDBACK: control,
+                        Variant.TREATMENT: treatment}
+
+    def infer(self, variant: Variant, query: str) -> Reply:
+        from .llm import complete
+
+        model, system = self.configs[variant]
+        r = complete(model, query, system=system, max_tokens=300, temperature=0.0)
+        return Reply(text=r.text, quality=0.0, latency_ms=r.latency_ms,
+                     cost_usd=r.cost_usd, error=r.error)
 
 
 class HttpBackend:

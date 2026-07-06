@@ -1,0 +1,79 @@
+{
+ "n": 14,
+ "mae": 0.096,
+ "agreement": 0.857,
+ "model": "claude-haiku-4-5-20251001",
+ "prompt_version": "v3",
+ "rows": [
+  {
+   "query": "What is a good activation rate for a B2B",
+   "human": 1.0,
+   "judge": 0.9
+  },
+  {
+   "query": "What is a good activation rate for a B2B",
+   "human": 0.6,
+   "judge": 0.6
+  },
+  {
+   "query": "What is a good activation rate for a B2B",
+   "human": 0.1,
+   "judge": 0.1
+  },
+  {
+   "query": "Can I stop my A/B test early if it hits ",
+   "human": 1.0,
+   "judge": 0.95
+  },
+  {
+   "query": "Can I stop my A/B test early if it hits ",
+   "human": 0.1,
+   "judge": 0.1
+  },
+  {
+   "query": "Can I stop my A/B test early if it hits ",
+   "human": 0.6,
+   "judge": 0.6
+  },
+  {
+   "query": "How do I calculate LTV?",
+   "human": 1.0,
+   "judge": 0.9
+  },
+  {
+   "query": "How do I calculate LTV?",
+   "human": 0.7,
+   "judge": 0.2
+  },
+  {
+   "query": "How do I calculate LTV?",
+   "human": 0.3,
+   "judge": 0.3
+  },
+  {
+   "query": "Why did my conversion rate drop after we",
+   "human": 0.2,
+   "judge": 0.3
+  },
+  {
+   "query": "Why did my conversion rate drop after we",
+   "human": 1.0,
+   "judge": 0.9
+  },
+  {
+   "query": "whats the difference between churn and d",
+   "human": 1.0,
+   "judge": 0.9
+  },
+  {
+   "query": "whats the difference between churn and d",
+   "human": 0.1,
+   "judge": 0.2
+  },
+  {
+   "query": "Should we use a holdout group for our ne",
+   "human": 0.4,
+   "judge": 0.6
+  }
+ ]
+}
