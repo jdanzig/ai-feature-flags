@@ -60,14 +60,15 @@ class Controller:
         self.log: list[Decision] = []
 
     # --- request path ---
-    def handle(self, user_id: str, query: str) -> dict:
-        variant = assign(self.flag, user_id, self.ramp_pct if self.state != "rolled_back" else 0.0,
-                         self.holdback_pct)
-        reply: Reply = self.backend.infer(variant, query)
-        quality = self.judge(reply, query)
+    def route(self, user_id: str) -> Variant:
+        return assign(self.flag, user_id, self.ramp_pct if self.state != "rolled_back" else 0.0,
+                      self.holdback_pct)
+
+    def record(self, variant: Variant, reply: Reply, quality: float) -> None:
+        """Ingest one judged result. Split from route() so callers can run the backend/judge
+        calls concurrently and feed results back in — the control loop itself stays ordered."""
         self.metrics[variant].record(
             Sample(quality, reply.latency_ms, reply.cost_usd, reply.error))
-
         if variant == Variant.TREATMENT:
             self.treatment_count += 1
             control_q = self.metrics[Variant.CONTROL].aggregate().quality or 0.9
@@ -77,6 +78,11 @@ class Controller:
             if self.treatment_count % self.guards.eval_every == 0:
                 self.evaluate()
 
+    def handle(self, user_id: str, query: str) -> dict:
+        variant = self.route(user_id)
+        reply: Reply = self.backend.infer(variant, query)
+        quality = self.judge(reply, query)
+        self.record(variant, reply, quality)
         return {"variant": variant.value, "text": reply.text, "quality": round(quality, 3),
                 "ramp_pct": self.ramp_pct, "state": self.state}
 
